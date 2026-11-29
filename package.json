@@ -10,7 +10,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist --add --nojekyll"
+    "deploy": "npm run deploy:pages",
+    "deploy:pages": "gh-pages -d dist --branch gh-pages --remote origin --add --nojekyll"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

@@ -36,6 +36,36 @@ function smallImageSource(source: string) {
   return publicAssetSource(source.replace(/^\/images\//, '/images-small/'))
 }
 
+function PageMetadata() {
+  const location = useLocation()
+  const path = location.pathname.replace(/\/+$/, '') || '/'
+  const page = siteConfig.pages.find((item) => (item.href.replace(/\/+$/, '') || '/') === path)
+  const gallery = siteConfig.imageGalleries.find((item) => item.id === page?.imageGalleryId)
+  const title = page?.title || siteConfig.siteName
+  const description = gallery?.description || page?.pageDescription || siteConfig.siteDescription
+  const imageSource = gallery?.items[0]?.imageSource
+    || page?.featuredImage?.imageSource
+    || siteConfig.logoImageSource
+  const imageUrl = new URL(publicAssetSource(imageSource), window.location.origin).href
+
+  return (
+    <>
+      <title>{`${title} | ${siteConfig.siteName}`}</title>
+      <meta name="description" content={description} />
+      <meta property="og:type" content="website" />
+      <meta property="og:url" content={window.location.href} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:image" content={imageUrl} />
+      <meta property="og:image:alt" content={page?.featuredImage?.altText || title} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={imageUrl} />
+    </>
+  )
+}
+
 function NavigationTree({ items, variant }: {
   items: NavigationItem[]
   variant: 'top' | 'side'
@@ -342,9 +372,8 @@ export default function App() {
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <PageMetadata />
       <div className="app-container">
-        <title>{siteConfig.siteName}</title>
-        <meta name="description" content={siteConfig.siteDescription} />
         <header className="brand-bar">
           <NavLink to="/" className="brand-lockup" aria-label={`${siteConfig.siteName} home`}>
             <span className="brand-mark">
